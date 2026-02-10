@@ -1,6 +1,5 @@
 package shemees.dev.gameio.data.dto
 
-
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -13,5 +12,7 @@ data class GameDto(
     @SerialName("background_image")
     val backgroundImage: String? = null,
     @SerialName("rating")
-    val rating: Double? = null
+    val rating: Double? = null,
+    @SerialName("ratings_count")
+    val reviewsCount: Int? = null
 )

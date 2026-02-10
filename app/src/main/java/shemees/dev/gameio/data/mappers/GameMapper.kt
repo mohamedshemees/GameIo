@@ -1,4 +1,4 @@
-package shemees.dev.gameio.data.mapper
+package shemees.dev.gameio.data.mappers
 
 import shemees.dev.gameio.data.dto.GameDto
 import shemees.dev.gameio.domain.entity.Game
@@ -10,5 +10,6 @@ fun GameDto.toDomain(): Game {
         image = backgroundImage ?: "",
         description = "",
         rating = rating ?:0.0,
+        reviewsCount = reviewsCount ?: 0
     )
 }
