@@ -13,6 +13,7 @@ ktor = "3.4.0"
 coil = "3.3.0"
 navigation = "2.9.7"
 media3 = "1.9.2"
+room = "2.8.4"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -49,11 +50,15 @@ navigation-compose = { module = "androidx.navigation:navigation-compose", versio
 media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
 media3-ui = { module = "androidx.media3:media3-ui", version.ref = "media3" }
 
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+
 [bundles]
 koin = ["koin-core", "koin-compose", "koin-compose-viewmodel", "koin-compose-viewmodel-navigation"]
 ktor = ["ktor-client-core", "ktor-client-cio", "ktor-client-content-negotiation", "ktor-serialization-kotlinx-json", "ktor-client-logging"]
 coil = ["coil", "coil-compose-core", "coil-compose", "coil-network-ktor3"]
 media3 = ["media3-exoplayer", "media3-ui"]
+room = ["androidx-room-runtime"]
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

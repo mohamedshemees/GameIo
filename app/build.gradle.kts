@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    id("com.google.devtools.ksp")
 }
 
 
@@ -85,4 +86,7 @@ dependencies {
     implementation(libs.bundles.media3)
 
     implementation(libs.navigation.compose)
+
+    implementation(libs.bundles.room)
+    ksp(libs.androidx.room.compiler)
 }
