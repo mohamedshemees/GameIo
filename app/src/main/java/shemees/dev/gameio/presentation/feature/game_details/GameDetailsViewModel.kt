@@ -21,7 +21,13 @@ class GameDetailsViewModel(
     private val gameId: Int = savedStateHandle.get<Int>("gameId")!!
 
     init {
-        getGameDetails()
+        handleIntent(GameDetailsIntent.Retry)
+    }
+
+    fun handleIntent(intent: GameDetailsIntent) {
+        when (intent) {
+            is GameDetailsIntent.Retry -> getGameDetails()
+        }
     }
 
     private fun getGameDetails() {

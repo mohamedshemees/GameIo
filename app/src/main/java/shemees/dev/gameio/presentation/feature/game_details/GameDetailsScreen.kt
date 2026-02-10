@@ -39,6 +39,7 @@ import shemees.dev.gameio.presentation.feature.game_details.components.GameDetai
 import shemees.dev.gameio.presentation.feature.game_details.components.GameDetailsInfo
 import shemees.dev.gameio.presentation.feature.game_details.components.ScreenshotsSection
 import shemees.dev.gameio.presentation.feature.game_details.components.TrailerSection
+import shemees.dev.gameio.presentation.feature.home.components.ErrorState
 
 @Composable
 fun GameDetailsScreen(viewModel: GameDetailsViewModel = koinViewModel(), onBackClicked: () -> Unit) {
@@ -51,7 +52,7 @@ fun GameDetailsScreen(viewModel: GameDetailsViewModel = koinViewModel(), onBackC
 
         when {
             uiState.isLoading -> GameDetailsScreenLoading()
-            uiState.error != null -> Text("Error: ${uiState.error}", color = Theme.color.textColor)
+            uiState.error != null -> ErrorState(onRetry = { viewModel.handleIntent(GameDetailsIntent.Retry) })
             else -> {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     item { GameDetailsHeader(uiState) }
