@@ -10,7 +10,7 @@ class GamesLocalDataSourceImpl(
     private val genreDao: GenreDao
 ) : GamesLocalDataSource {
 
-    override suspend fun getGames(): List<GameEntity> = gameDao.getAllGames()
+    override suspend fun getGames(limit: Int, offset: Int): List<GameEntity> = gameDao.getAllGames(limit, offset)
 
     override suspend fun insertGames(games: List<GameEntity>) = gameDao.insertGames(games)
 

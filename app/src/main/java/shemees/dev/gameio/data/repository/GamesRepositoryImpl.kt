@@ -22,11 +22,14 @@ class GamesRepositoryImpl(
     override suspend fun getGames(page: Int, pageSize: Int, genres: String?): List<Game> {
         return try {
             val remoteGames = remoteDataSource.getGames(page, pageSize, genres)
-            localDataSource.clearGames()
+            if (page == 1) {
+                localDataSource.clearGames()
+            }
             localDataSource.insertGames(remoteGames.map { it.toEntity() })
             remoteGames.map { it.toDomain() }
         } catch (e: Exception) {
-            localDataSource.getGames().map { it.toDomain() }
+            val offset = (page - 1) * pageSize
+            localDataSource.getGames(pageSize, offset).map { it.toDomain() }
         }
     }
 

@@ -11,8 +11,8 @@ interface GameDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertGames(games: List<GameEntity>)
 
-    @Query("SELECT * FROM games")
-    suspend fun getAllGames(): List<GameEntity>
+    @Query("SELECT * FROM games LIMIT :limit OFFSET :offset")
+    suspend fun getAllGames(limit: Int, offset: Int): List<GameEntity>
 
     @Query("DELETE FROM games")
     suspend fun clearAllGames()
