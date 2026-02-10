@@ -29,7 +29,12 @@ class GamesRepositoryImpl(
             remoteGames.map { it.toDomain() }
         } catch (e: Exception) {
             val offset = (page - 1) * pageSize
-            localDataSource.getGames(pageSize, offset).map { it.toDomain() }
+            val cachedGames = localDataSource.getGames(pageSize, offset).map { it.toDomain() }
+            if (page == 1 && cachedGames.isEmpty()) {
+                throw Exception("No Games found")
+            } else {
+                cachedGames
+            }
         }
     }
 
@@ -40,7 +45,10 @@ class GamesRepositoryImpl(
             localDataSource.insertGenres(remoteGenres.map { it.toGenreEntity() })
             remoteGenres.map { it.toGenre() }
         } catch (e: Exception) {
-            localDataSource.getGenres().map { it.toGenre() }
+            val cachedGenres = localDataSource.getGenres().map { it.toGenre() }
+            cachedGenres.ifEmpty {
+                throw Exception("No genres found")
+            }
         }
     }
 

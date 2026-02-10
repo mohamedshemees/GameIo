@@ -63,8 +63,10 @@ fun HomeScreenContent(
     val listState = rememberLazyListState()
 
     when {
-        state.isLoading -> HomeScreenLoading()
-        state.error != null -> ErrorState(onRetry = { onEvent(HomeIntent.Retry) })
+        state.isLoading && state.games.isEmpty() -> HomeScreenLoading()
+        state.error != null -> {
+            ErrorState(onRetry = { onEvent(HomeIntent.Retry) })
+        }
         else -> {
             Column(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -103,12 +105,14 @@ fun HomeScreenContent(
                         }
                         item {
                             if (state.isLoadingNextPage) {
-                                CircularProgressIndicator(
+                                Box(
+                                    contentAlignment = Alignment.Center,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(16.dp)
-                                        .align(Alignment.CenterHorizontally)
-                                )
+                                ) {
+                                    CircularProgressIndicator()
+                                }
                             }
                         }
                     }
