@@ -19,6 +19,7 @@ class HomeViewModel(
     val uiState = _uiState.asStateFlow()
 
     private var _allGames: List<GameUiState> = emptyList()
+    private var currentPage = 1
 
     init {
         handleIntent(HomeIntent.LoadGames)
@@ -28,11 +29,58 @@ class HomeViewModel(
     fun handleIntent(intent: HomeIntent) {
         when (intent) {
             is HomeIntent.LoadGames -> getGames()
-            is HomeIntent.LoadNext -> getGames()
             is HomeIntent.SelectGenre -> selectGenre(intent.genre)
             is HomeIntent.Search -> onSearchQueryChanged(intent.query)
             is HomeIntent.ClearSearch -> clearSearch()
             is HomeIntent.Retry -> getGames(uiState.value.genres.filter { it.isSelected }.map { it.id })
+            is HomeIntent.LoadNext -> loadMoreGames()
+        }
+    }
+
+    private fun onSearchQueryChanged(query: String) {
+        val filteredGames = _allGames.filter {
+            it.name.contains(query, ignoreCase = true)
+        }
+        reduce { copy(searchQuery = query, games = filteredGames) }
+    }
+
+    private fun clearSearch() {
+        reduce { copy(searchQuery = "", games = _allGames) }
+    }
+
+    private fun getGames(genres: List<String>? = null, page: Int = 1) {
+        viewModelScope.launch {
+            reduce { copy(isLoading = true, error = null) }
+            try {
+                val genresQueryParam = genres?.takeIf { it.isNotEmpty() }?.joinToString(",")
+                val games = getGamesListUseCase(page, 20, genresQueryParam).map { it.toGameUiState() }
+                _allGames = if (page == 1) {
+                    games
+                } else {
+                    _allGames + games
+                }
+                reduce { copy(isLoading = false, games = _allGames, endReached = games.isEmpty()) }
+                onSearchQueryChanged(uiState.value.searchQuery)
+                currentPage = page
+            } catch (e: Exception) {
+                reduce { copy(isLoading = false, error = e.message) }
+            }
+        }
+    }
+
+    private fun loadMoreGames() {
+        if (uiState.value.endReached) return
+        getGames(uiState.value.genres.filter { it.isSelected }.map { it.id }, currentPage + 1)
+    }
+
+    private fun getGenres() {
+        viewModelScope.launch {
+            try {
+                val genres = getGenresUseCase().map { it.toGenreUiState() }
+                reduce { copy(genres = genres) }
+            } catch (e: Exception) {
+                reduce { copy(error = e.message) }
+            }
         }
     }
 
@@ -48,43 +96,6 @@ class HomeViewModel(
 
         val selectedGenreIds = updatedGenres.filter { it.isSelected }.map { it.id }
         getGames(genres = selectedGenreIds)
-    }
-
-    private fun onSearchQueryChanged(query: String) {
-        val filteredGames = _allGames.filter {
-            it.name.contains(query, ignoreCase = true)
-        }
-        reduce { copy(searchQuery = query, games = filteredGames) }
-    }
-
-    private fun clearSearch() {
-        reduce { copy(searchQuery = "", games = _allGames) }
-    }
-
-    private fun getGames(genres: List<String>? = null) {
-        viewModelScope.launch {
-            reduce { copy(isLoading = true, error = null) }
-            try {
-                val genresQueryParam = genres?.takeIf { it.isNotEmpty() }?.joinToString(",")
-                val games = getGamesListUseCase(1, 20, genresQueryParam).map { it.toGameUiState() }
-                _allGames = games
-                reduce { copy(isLoading = false, games = _allGames) }
-                onSearchQueryChanged(uiState.value.searchQuery)
-            } catch (e: Exception) {
-                reduce { copy(isLoading = false, error = e.message) }
-            }
-        }
-    }
-
-    private fun getGenres() {
-        viewModelScope.launch {
-            try {
-                val genres = getGenresUseCase().map { it.toGenreUiState() }
-                reduce { copy(genres = genres) }
-            } catch (e: Exception) {
-
-            }
-        }
     }
 
     private fun reduce(reduce: HomeUiState.() -> HomeUiState) {

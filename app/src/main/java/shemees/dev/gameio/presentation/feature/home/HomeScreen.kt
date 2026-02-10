@@ -24,11 +24,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -43,8 +49,7 @@ import shemees.dev.gameio.presentation.feature.home.components.NoResults
 import shemees.dev.gameio.presentation.feature.home.components.SearchField
 
 @Composable
-fun HomeScreen(homeViewModel: HomeViewModel = koinViewModel(),
-               onGameClick: (Int) -> Unit) {
+fun HomeScreen(homeViewModel: HomeViewModel = koinViewModel(), onGameClick: (Int) -> Unit) {
     val uiState by homeViewModel.uiState.collectAsState()
     HomeScreenContent(state = uiState, onEvent = homeViewModel::handleIntent, onGameClick = onGameClick)
 }
@@ -55,6 +60,8 @@ fun HomeScreenContent(
     onEvent: (HomeIntent) -> Unit,
     onGameClick: (Int) -> Unit
 ) {
+    val listState = rememberLazyListState()
+
     when {
         state.isLoading -> HomeScreenLoading()
         state.error != null -> ErrorState(onRetry = { onEvent(HomeIntent.Retry) })
@@ -76,10 +83,12 @@ fun HomeScreenContent(
                     onQueryChange = { onEvent(HomeIntent.Search(it)) },
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
+
                 if (state.games.isEmpty() && state.searchQuery.isNotEmpty()) {
                     NoResults(onClearFilters = { onEvent(HomeIntent.ClearSearch) })
                 } else {
                     LazyColumn(
+                        state = listState,
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         item {
@@ -87,10 +96,33 @@ fun HomeScreenContent(
                                 genres = state.genres,
                                 onGenreSelected = { onEvent(HomeIntent.SelectGenre(it)) })
                         }
-                        items(state.games) {
+                        items(state.games, key = { it.id }) {
                             Box(modifier = Modifier.clickable { onGameClick(it.id) }) {
                                 GameCard(it)
                             }
+                        }
+                        item {
+                            if (state.isLoadingNextPage) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp)
+                                        .align(Alignment.CenterHorizontally)
+                                )
+                            }
+                        }
+                    }
+
+                    val shouldLoadMore by remember {
+                        derivedStateOf {
+                            val lastVisibleItem = listState.layoutInfo.visibleItemsInfo.lastOrNull()
+                            lastVisibleItem != null && lastVisibleItem.index == listState.layoutInfo.totalItemsCount - 1 && !state.isLoadingNextPage && !state.endReached
+                        }
+                    }
+
+                    LaunchedEffect(shouldLoadMore) {
+                        if (shouldLoadMore) {
+                            onEvent(HomeIntent.LoadNext)
                         }
                     }
                 }
@@ -137,7 +169,8 @@ private fun HomeScreenLoading() {
                 .height(32.dp)
                 .fillMaxWidth(0.5f)
                 .padding(horizontal = 16.dp)
-                .background(brush, shape = RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(8.dp))
+                .background(brush)
         )
 
         // Search Field Placeholder
@@ -146,7 +179,8 @@ private fun HomeScreenLoading() {
                 .fillMaxWidth()
                 .height(56.dp)
                 .padding(horizontal = 16.dp)
-                .background(brush, shape = RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(16.dp))
+                .background(brush)
         )
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -161,7 +195,8 @@ private fun HomeScreenLoading() {
                             modifier = Modifier
                                 .width(80.dp)
                                 .height(36.dp)
-                                .background(brush, shape = RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(brush)
                         )
                     }
                 }
@@ -174,21 +209,24 @@ private fun HomeScreenLoading() {
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(200.dp)
-                            .background(brush, shape = RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(brush)
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(0.7f)
                             .height(24.dp)
-                            .background(brush, shape = RoundedCornerShape(4.dp))
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(brush)
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(0.9f)
                             .height(40.dp)
-                            .background(brush, shape = RoundedCornerShape(4.dp))
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(brush)
                     )
                 }
             }
