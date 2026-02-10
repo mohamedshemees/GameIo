@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
 import shemees.dev.gameio.design_system.Theme
+import shemees.dev.gameio.presentation.feature.home.components.ErrorState
 import shemees.dev.gameio.presentation.feature.home.components.GameCard
 import shemees.dev.gameio.presentation.feature.home.components.GenresRow
 import shemees.dev.gameio.presentation.feature.home.components.NoResults
@@ -50,7 +51,7 @@ fun HomeScreen(homeViewModel: HomeViewModel = koinViewModel()) {
 fun HomeScreenContent(state: HomeUiState, onEvent: (HomeIntent) -> Unit) {
     when {
         state.isLoading -> HomeScreenLoading()
-        state.error != null -> Text("Error: ${state.error}")
+        state.error != null -> ErrorState(onRetry = { onEvent(HomeIntent.Retry) })
         else -> {
             Column(
                 verticalArrangement = Arrangement.spacedBy(16.dp),

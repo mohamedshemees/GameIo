@@ -31,6 +31,7 @@ class HomeViewModel(
             is HomeIntent.SelectGenre -> selectGenre(intent.genre)
             is HomeIntent.Search -> onSearchQueryChanged(intent.query)
             is HomeIntent.ClearSearch -> clearSearch()
+            is HomeIntent.Retry -> getGames()
             else -> {}
         }
     }
@@ -65,7 +66,8 @@ class HomeViewModel(
                 val genres = getGenresUseCase().map { it.toGenreUiState() }
                 reduce { copy(genres = genres) }
             } catch (e: Exception) {
-
+                // For non-critical data, it's often better to fail silently
+                // than to block the main UI with an error.
             }
         }
     }
