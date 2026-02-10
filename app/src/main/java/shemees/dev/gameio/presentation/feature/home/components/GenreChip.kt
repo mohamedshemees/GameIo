@@ -18,7 +18,8 @@ import shemees.dev.gameio.presentation.feature.home.GenreUiState
 @Composable
 fun GenreChip(genre: GenreUiState, onGenreSelected: (GenreUiState) -> Unit) {
     val backgroundColor by animateColorAsState(
-        targetValue = if (genre.isSelected) Theme.color.primary else Theme.color.secondaryTextColor,
+        targetValue = if (genre.isSelected) Theme.color.secondaryTextColor
+        else Theme.color.accent,
         label = "GenreChip Background Color"
     )
     val textColor = Theme.color.textColor

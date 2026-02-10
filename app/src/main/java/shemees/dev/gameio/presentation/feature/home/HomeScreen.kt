@@ -2,7 +2,10 @@ package shemees.dev.gameio.presentation.feature.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,18 +28,20 @@ fun HomeScreen(homeViewModel: HomeViewModel = koinViewModel()) {
 
 @Composable
 fun HomeScreenContent(state: HomeUiState, onEvent: (HomeIntent) -> Unit) {
-
     when {
         state.isLoading -> CircularProgressIndicator()
         state.error != null -> Text("Error: ${state.error}")
         else -> LazyColumn(
             verticalArrangement = Arrangement.spacedBy(2.dp),
-            modifier = Modifier.fillMaxSize().background(color = Theme.color.primary)
+            modifier = Modifier
+                .fillMaxSize()
+                .background(color = Theme.color.primary),
+            contentPadding = WindowInsets.statusBars.asPaddingValues()
         ) {
             item {
                 GenresRow(
                     genres = state.genres,
-                    onGenreSelected = { onEvent(HomeIntent.SelectGenre(it))})
+                    onGenreSelected = { onEvent(HomeIntent.SelectGenre(it)) })
             }
             items(state.games) {
                 GameCard(it)
@@ -44,4 +49,3 @@ fun HomeScreenContent(state: HomeUiState, onEvent: (HomeIntent) -> Unit) {
         }
     }
 }
-

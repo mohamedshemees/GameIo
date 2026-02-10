@@ -15,9 +15,7 @@ fun GenresRow(genres: List<GenreUiState>, onGenreSelected: (GenreUiState) -> Uni
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(horizontal = 16.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-
+        modifier = Modifier.fillMaxWidth()
     ) {
         items(genres, key = { it.id }) {
             GenreChip(it, onGenreSelected)
