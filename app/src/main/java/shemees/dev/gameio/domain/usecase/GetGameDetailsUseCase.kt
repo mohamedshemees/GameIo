@@ -1,4 +1,7 @@
 package shemees.dev.gameio.domain.usecase
 
-class GetGameDetailsUseCase {
+import shemees.dev.gameio.domain.repository.GamesRepository
+
+class GetGameDetailsUseCase(private val gamesRepository: GamesRepository) {
+    suspend operator fun invoke(gameId: Int) = gamesRepository.getGameDetails(gameId)
 }

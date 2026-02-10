@@ -1,6 +1,9 @@
 package shemees.dev.gameio.data.repository
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import shemees.dev.gameio.data.data_source.GamesRemoteDataSource
+import shemees.dev.gameio.data.mappers.toGameDetails
 import shemees.dev.gameio.data.mappers.toDomain
 import shemees.dev.gameio.data.mappers.toGenre
 import shemees.dev.gameio.domain.entity.Game
@@ -19,7 +22,15 @@ class GamesRepositoryImpl(
         return gamesRemoteDataSource.getGenres().map { it.toGenre() }
     }
 
-    override suspend fun getGameDetails(gameId: Int): GameDetails {
-        TODO("Not yet implemented")
+    override suspend fun getGameDetails(gameId: Int): GameDetails = coroutineScope {
+        val gameDetailsDeferred = async { gamesRemoteDataSource.getGameDetails(gameId) }
+        val screenshotsDeferred = async { gamesRemoteDataSource.getGameScreenshots(gameId) }
+        val moviesDeferred = async { gamesRemoteDataSource.getGameMovies(gameId) }
+
+        val gameDetails = gameDetailsDeferred.await()
+        val screenshots = screenshotsDeferred.await()
+        val movies = moviesDeferred.await()
+
+        gameDetails.toGameDetails(screenshots, movies)
     }
 }

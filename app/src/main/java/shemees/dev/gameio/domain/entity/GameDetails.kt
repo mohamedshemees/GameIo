@@ -1,13 +1,10 @@
 package shemees.dev.gameio.domain.entity
 
-import java.util.Date
-
 data class GameDetails(
-    val id: String,
-    val image: String,
+    val name: String,
     val description: String,
-    val rating : Double,
-    val releaseDate: Date, // add kotlinx date later
-    val trailer : String,
+    val released: String,
+    val rating: Double,
     val screenshots: List<String>,
+    val movies: List<String>
 )

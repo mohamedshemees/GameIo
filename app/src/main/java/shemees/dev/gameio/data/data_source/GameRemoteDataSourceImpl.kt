@@ -9,6 +9,10 @@ import shemees.dev.gameio.data.dto.GameDto
 import shemees.dev.gameio.data.dto.GamesResponse
 import shemees.dev.gameio.data.dto.GenreDto
 import shemees.dev.gameio.data.dto.GenresResponse
+import shemees.dev.gameio.data.dto.MovieDto
+import shemees.dev.gameio.data.dto.MoviesResponse
+import shemees.dev.gameio.data.dto.ScreenshotDto
+import shemees.dev.gameio.data.dto.ScreenshotsResponse
 
 class GameRemoteDataSourceImpl(
     private val httpClient: HttpClient
@@ -25,7 +29,15 @@ class GameRemoteDataSourceImpl(
         return httpClient.get("genres").body<GenresResponse>().genres
     }
 
-    override suspend fun getGameDetails(gameId: String): GameDetailsDto {
-        TODO("Not yet implemented")
+    override suspend fun getGameDetails(gameId: Int): GameDetailsDto {
+        return httpClient.get("games/$gameId").body()
+    }
+
+    override suspend fun getGameScreenshots(gameId: Int): List<ScreenshotDto> {
+        return httpClient.get("games/$gameId/screenshots").body<ScreenshotsResponse>().results
+    }
+
+    override suspend fun getGameMovies(gameId: Int): List<MovieDto> {
+        return httpClient.get("games/$gameId/movies").body<MoviesResponse>().results
     }
 }

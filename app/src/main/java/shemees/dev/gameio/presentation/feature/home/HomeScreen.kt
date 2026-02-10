@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,13 +43,18 @@ import shemees.dev.gameio.presentation.feature.home.components.NoResults
 import shemees.dev.gameio.presentation.feature.home.components.SearchField
 
 @Composable
-fun HomeScreen(homeViewModel: HomeViewModel = koinViewModel()) {
+fun HomeScreen(homeViewModel: HomeViewModel = koinViewModel(),
+               onGameClick: (Int) -> Unit) {
     val uiState by homeViewModel.uiState.collectAsState()
-    HomeScreenContent(state = uiState, onEvent = homeViewModel::handleIntent)
+    HomeScreenContent(state = uiState, onEvent = homeViewModel::handleIntent, onGameClick = onGameClick)
 }
 
 @Composable
-fun HomeScreenContent(state: HomeUiState, onEvent: (HomeIntent) -> Unit) {
+fun HomeScreenContent(
+    state: HomeUiState,
+    onEvent: (HomeIntent) -> Unit,
+    onGameClick: (Int) -> Unit
+) {
     when {
         state.isLoading -> HomeScreenLoading()
         state.error != null -> ErrorState(onRetry = { onEvent(HomeIntent.Retry) })
@@ -82,7 +88,9 @@ fun HomeScreenContent(state: HomeUiState, onEvent: (HomeIntent) -> Unit) {
                                 onGenreSelected = { onEvent(HomeIntent.SelectGenre(it)) })
                         }
                         items(state.games) {
-                            GameCard(it)
+                            Box(modifier = Modifier.clickable { onGameClick(it.id) }) {
+                                GameCard(it)
+                            }
                         }
                     }
                 }
