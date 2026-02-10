@@ -28,12 +28,26 @@ class HomeViewModel(
     fun handleIntent(intent: HomeIntent) {
         when (intent) {
             is HomeIntent.LoadGames -> getGames()
+            is HomeIntent.LoadNext -> getGames()
             is HomeIntent.SelectGenre -> selectGenre(intent.genre)
             is HomeIntent.Search -> onSearchQueryChanged(intent.query)
             is HomeIntent.ClearSearch -> clearSearch()
-            is HomeIntent.Retry -> getGames()
-            else -> {}
+            is HomeIntent.Retry -> getGames(uiState.value.genres.filter { it.isSelected }.map { it.id })
         }
+    }
+
+    private fun selectGenre(genre: GenreUiState) {
+        val updatedGenres = _uiState.value.genres.map {
+            if (it.id == genre.id) {
+                it.copy(isSelected = !it.isSelected)
+            } else {
+                it
+            }
+        }
+        reduce { copy(genres = updatedGenres) }
+
+        val selectedGenreIds = updatedGenres.filter { it.isSelected }.map { it.id }
+        getGames(genres = selectedGenreIds)
     }
 
     private fun onSearchQueryChanged(query: String) {
@@ -47,13 +61,15 @@ class HomeViewModel(
         reduce { copy(searchQuery = "", games = _allGames) }
     }
 
-    private fun getGames() {
+    private fun getGames(genres: List<String>? = null) {
         viewModelScope.launch {
-            reduce { copy(isLoading = true) }
+            reduce { copy(isLoading = true, error = null) }
             try {
-                val games = getGamesListUseCase(1, 20).map { it.toGameUiState() }
+                val genresQueryParam = genres?.takeIf { it.isNotEmpty() }?.joinToString(",")
+                val games = getGamesListUseCase(1, 20, genresQueryParam).map { it.toGameUiState() }
                 _allGames = games
                 reduce { copy(isLoading = false, games = _allGames) }
+                onSearchQueryChanged(uiState.value.searchQuery)
             } catch (e: Exception) {
                 reduce { copy(isLoading = false, error = e.message) }
             }
@@ -66,21 +82,9 @@ class HomeViewModel(
                 val genres = getGenresUseCase().map { it.toGenreUiState() }
                 reduce { copy(genres = genres) }
             } catch (e: Exception) {
-                // For non-critical data, it's often better to fail silently
-                // than to block the main UI with an error.
-            }
-        }
-    }
 
-    private fun selectGenre(genre: GenreUiState) {
-        val updatedGenres = _uiState.value.genres.map {
-            if (it.id == genre.id) {
-                it.copy(isSelected = !it.isSelected)
-            } else {
-                it
             }
         }
-        reduce { copy(genres = updatedGenres) }
     }
 
     private fun reduce(reduce: HomeUiState.() -> HomeUiState) {

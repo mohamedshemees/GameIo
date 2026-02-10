@@ -13,10 +13,11 @@ import shemees.dev.gameio.data.dto.GenresResponse
 class GameRemoteDataSourceImpl(
     private val httpClient: HttpClient
 ) : GamesRemoteDataSource {
-    override suspend fun getGames(page: Int, pageSize: Int): List<GameDto> {
+    override suspend fun getGames(page: Int, pageSize: Int, genres: String?): List<GameDto> {
         return httpClient.get("games") {
             parameter("page", page)
             parameter("page_size", pageSize)
+            genres?.let { parameter("genres", it) }
         }.body<GamesResponse>().games
     }
 
