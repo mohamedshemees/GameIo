@@ -24,10 +24,11 @@ fun SearchField(
         value = query,
         onValueChange = onQueryChange,
         modifier = modifier.fillMaxWidth(),
-        placeholder = { Text(text = "Search for games") },
+        placeholder = { Text(text = "Search for games", style = Theme.typography.body.copy(color = Theme.color.secondaryTextColor)) },
         leadingIcon = {
             Icon(
                 imageVector = Icons.Default.Search,
+                tint = Theme.color.secondaryTextColor,
                 contentDescription = "Search Icon"
             )
         },

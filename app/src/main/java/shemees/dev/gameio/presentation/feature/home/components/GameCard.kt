@@ -25,9 +25,12 @@ import shemees.dev.gameio.presentation.feature.home.GameUiState
 fun GameCard(game: GameUiState) {
     Box(
         modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .clip(RoundedCornerShape(8.dp))
             .background(Theme.color.accent)
             .fillMaxWidth()
-            .padding(8.dp),
+            .padding(8.dp)
+
     ) {
         Column {
             AsyncImage(
