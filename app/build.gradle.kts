@@ -81,4 +81,8 @@ dependencies {
 
     // coil for image loading
     implementation(libs.bundles.coil)
+
+    implementation(libs.bundles.media3)
+
+    implementation(libs.navigation.compose)
 }
