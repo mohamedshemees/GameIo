@@ -1,11 +1,11 @@
 package shemees.dev.gameio.design_system
 
 import android.app.Activity
-import androidx.activity.compose.LocalActivityResultRegistryOwner.provides
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import shemees.dev.gameio.design_system.color.DefaultDarkColorScheme
@@ -19,6 +19,7 @@ fun GameIOTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
+    val navColor = LocalColorScheme.current.primary
     val colorScheme = when {
         darkTheme -> DefaultDarkColorScheme
         else -> DefaultLightColorScheme
@@ -34,5 +35,6 @@ fun GameIOTheme(
     SideEffect {
         WindowCompat.getInsetsController(window, view)
             .isAppearanceLightStatusBars = false
+        window.navigationBarColor = navColor.toArgb()
     }
 }
