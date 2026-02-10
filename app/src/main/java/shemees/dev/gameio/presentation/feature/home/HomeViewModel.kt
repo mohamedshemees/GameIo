@@ -18,6 +18,8 @@ class HomeViewModel(
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState = _uiState.asStateFlow()
 
+    private var _allGames: List<GameUiState> = emptyList()
+
     init {
         handleIntent(HomeIntent.LoadGames)
         getGenres()
@@ -27,8 +29,21 @@ class HomeViewModel(
         when (intent) {
             is HomeIntent.LoadGames -> getGames()
             is HomeIntent.SelectGenre -> selectGenre(intent.genre)
+            is HomeIntent.Search -> onSearchQueryChanged(intent.query)
+            is HomeIntent.ClearSearch -> clearSearch()
             else -> {}
         }
+    }
+
+    private fun onSearchQueryChanged(query: String) {
+        val filteredGames = _allGames.filter {
+            it.name.contains(query, ignoreCase = true)
+        }
+        reduce { copy(searchQuery = query, games = filteredGames) }
+    }
+
+    private fun clearSearch() {
+        reduce { copy(searchQuery = "", games = _allGames) }
     }
 
     private fun getGames() {
@@ -36,7 +51,8 @@ class HomeViewModel(
             reduce { copy(isLoading = true) }
             try {
                 val games = getGamesListUseCase(1, 20).map { it.toGameUiState() }
-                reduce { copy(isLoading = false, games = games) }
+                _allGames = games
+                reduce { copy(isLoading = false, games = _allGames) }
             } catch (e: Exception) {
                 reduce { copy(isLoading = false, error = e.message) }
             }

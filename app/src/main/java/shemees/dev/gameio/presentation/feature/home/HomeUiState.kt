@@ -4,5 +4,6 @@ data class HomeUiState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val games: List<GameUiState> = emptyList(),
-    val genres: List<GenreUiState> = emptyList()
+    val genres: List<GenreUiState> = emptyList(),
+    val searchQuery: String = ""
 )
