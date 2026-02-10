@@ -3,16 +3,26 @@ package shemees.dev.gameio.data.data_source
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
-import io.ktor.client.request.url
+import io.ktor.client.request.parameter
 import shemees.dev.gameio.data.dto.GameDetailsDto
 import shemees.dev.gameio.data.dto.GameDto
 import shemees.dev.gameio.data.dto.GamesResponse
+import shemees.dev.gameio.data.dto.GenreDto
+import shemees.dev.gameio.data.dto.GenresResponse
 
 class GameRemoteDataSourceImpl(
     private val httpClient: HttpClient
 ) : GamesRemoteDataSource {
-    override suspend fun getGames(page: Int, pageSize: Int): List<GameDto> {
-        TODO("Not yet implemented")
+    override suspend fun getGames(page: Int, pageSize: Int, genres: String?): List<GameDto> {
+        return httpClient.get("games") {
+            parameter("page", page)
+            parameter("page_size", pageSize)
+            genres?.let { parameter("genres", it) }
+        }.body<GamesResponse>().games
+    }
+
+    override suspend fun getGenres(): List<GenreDto> {
+        return httpClient.get("genres").body<GenresResponse>().genres
     }
 
     override suspend fun getGameDetails(gameId: String): GameDetailsDto {

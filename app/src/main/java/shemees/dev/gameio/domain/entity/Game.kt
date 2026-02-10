@@ -5,5 +5,6 @@ data class Game(
     val name: String,
     val image: String,
     val description: String,
-    val rating : Double
+    val rating : Double,
+    val reviewsCount: Int
 )

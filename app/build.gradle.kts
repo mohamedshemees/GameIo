@@ -1,13 +1,27 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
 
+
+val secrets = Properties()
+val secretsFile = project.rootProject.file("secrets.properties")
+if (secretsFile.exists()) {
+    secrets.load(secretsFile.inputStream())
+}
+
 android {
     namespace = "shemees.dev.gameio"
     compileSdk {
         version = release(36)
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
     }
 
     defaultConfig {
@@ -18,6 +32,13 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+
+        val rawgApiKey = secrets.getProperty("RAWG_API_KEY") ?: ""
+        val baseUrl = secrets.getProperty("BASE_URL") ?: ""
+        
+        buildConfigField("String", "RAWG_API_KEY", rawgApiKey)
+        buildConfigField("String", "BASE_URL", baseUrl)
     }
 
     buildTypes {
@@ -32,9 +53,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
-    }
-    buildFeatures {
-        compose = true
     }
 }
 
@@ -63,7 +81,4 @@ dependencies {
 
     // coil for image loading
     implementation(libs.bundles.coil)
-
-
-
 }

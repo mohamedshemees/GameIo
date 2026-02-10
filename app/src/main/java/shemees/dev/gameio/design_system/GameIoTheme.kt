@@ -1,9 +1,13 @@
 package shemees.dev.gameio.design_system
 
+import android.app.Activity
 import androidx.activity.compose.LocalActivityResultRegistryOwner.provides
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import shemees.dev.gameio.design_system.color.DefaultDarkColorScheme
 import shemees.dev.gameio.design_system.color.DefaultLightColorScheme
 import shemees.dev.gameio.design_system.color.LocalColorScheme
@@ -24,5 +28,11 @@ fun GameIOTheme(
         LocalTypography provides defaultTypography
     ) {
         content()
+    }
+    val view = LocalView.current
+    val window = (view.context as Activity).window
+    SideEffect {
+        WindowCompat.getInsetsController(window, view)
+            .isAppearanceLightStatusBars = false
     }
 }
