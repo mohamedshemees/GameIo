@@ -58,7 +58,12 @@ dependencies {
     // koin for dependency injection
     implementation(libs.bundles.koin)
 
-    //ktor for networking
+    // ktor for networking
     implementation(libs.bundles.ktor)
+
+    // coil for image loading
+    implementation(libs.bundles.coil)
+
+
 
 }
