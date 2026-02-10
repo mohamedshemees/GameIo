@@ -1,6 +1,8 @@
 package shemees.dev.gameio.presentation.navigation
 
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -12,7 +14,8 @@ import shemees.dev.gameio.presentation.feature.home.HomeScreen
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = "home") {
+    NavHost(navController = navController,
+        startDestination = "home", modifier = Modifier.navigationBarsPadding()) {
         composable("home") {
             HomeScreen(onGameClick = { gameId ->
                 navController.navigate("details/$gameId")
