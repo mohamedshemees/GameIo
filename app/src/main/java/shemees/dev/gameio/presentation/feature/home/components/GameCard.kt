@@ -1,5 +1,7 @@
 package shemees.dev.gameio.presentation.feature.home.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,11 +23,11 @@ import shemees.dev.gameio.presentation.feature.home.GameUiState
 
 @Composable
 fun GameCard(game: GameUiState) {
-    Card(
+    Box(
         modifier = Modifier
+            .background(Theme.color.accent)
             .fillMaxWidth()
             .padding(8.dp),
-        shape = RoundedCornerShape(16.dp),
     ) {
         Column {
             AsyncImage(
@@ -37,17 +39,14 @@ fun GameCard(game: GameUiState) {
                     .height(200.dp)
                     .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
             )
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(text = game.name, style = Theme.typography.subHeading)
-
-                Spacer(modifier = Modifier.height(8.dp))
-                Row {
-                    Text(text = game.rating, style = Theme.typography.caption)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = "•", style = Theme.typography.caption)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = game.reviews, style = Theme.typography.caption)
-                }
+            Text(text = game.name, style = Theme.typography.subHeading.copy(color = Theme.color.secondaryTextColor))
+            Spacer(modifier = Modifier.height(8.dp))
+            Row {
+                Text(text = game.rating, style = Theme.typography.caption.copy(color = Theme.color.secondaryTextColor))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(text = "•", style = Theme.typography.caption.copy(color = Theme.color.secondaryTextColor))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(text = game.reviews, style = Theme.typography.caption.copy(color = Theme.color.secondaryTextColor))
             }
         }
     }
