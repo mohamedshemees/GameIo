@@ -21,4 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "GameIO"
 include(":app")
- 
+include(":shared")
