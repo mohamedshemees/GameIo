@@ -33,3 +33,10 @@ captures/
 
 # Secrets
 secrets.properties
+
+# Generated directories
+.kotlin/
+.gemini/
+.specify/
+docs/
+specs/
